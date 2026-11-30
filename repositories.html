@@ -7,22 +7,12 @@
 <link rel="stylesheet" href="styles/repos.css">
 <script src="scripts/app.js" defer>
 </script>
-    <script src="scripts/accessing_session.js" defer></script>
+    <script src="scripts/api-config.js" defer></script>
+<script src="scripts/api.js" defer></script>
+<script src="scripts/accessing_session.js" defer></script>
     <script src="scripts/length_systems.js" defer></script>
     <script src="scripts/most_called.js" defer></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", () =>{
-           changing_header_logo();
-           document.getElementById("repo").textContent = lengthOfLOrR("r");
-           document.getElementById("lang").textContent = lengthOfLOrR("l");
-
-           //getting the most used langauge
-            const most_used_lang = gettingHighestLanguage();
-            console.log(most_used_lang);
-            document.getElementById("Most_used").textContent = most_used_lang;
-
-        });
-    </script>
+<script src="scripts/dashboard.js" defer></script>
 </head>
 <body class="dashboard"><a class="skip" href="#main">Skip to content</a>
 <header class="topbar"><a class="brand" href="index.html"><span class="brand-icon" aria-hidden="true">&lt;/&gt;</span> codefolio<span class="brand-divider">/</span><span class="brand-sub">your developer story</span></a><span class="demo-badge">Demo workspace</span><a class="button secondary auth-link" href="login.html" id="login-button">Log in</a><a class="avatar" id="avatar" href="index.html" aria-label="Go to overview">Y</a>

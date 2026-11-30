@@ -2,7 +2,7 @@
 class AurthManager {
     //the class is here for if the user did logged in and is checking the session storage
     isUserLoggedIn(){
-        return !!sessionStorage.getItem("username");
+        return !!sessionStorage.getItem("accountId") && !!sessionStorage.getItem("username");
     }
     userLangauges(){
         if(this.isUserLoggedIn()){
@@ -22,20 +22,23 @@ class AurthManager {
             return [];
         }
         else{
-            return ["TypeScript", "Python", "HTML", "Javascript"];
+            return ["Python", "JavaScript", "HTML", "CSS", "TypeScript", "Shell"];
         }
     }
     userRepository(){
-        if(!!sessionStorage.getItem("repository")){
-            const savedRepositories = sessionStorage.getItem("repository");
-            const repo = JSON.parse(savedRepositories);
-            console.log(repo);
-            return repo;
-
+        if(this.isUserLoggedIn()){
+            try{
+                const repo = JSON.parse(sessionStorage.getItem("repository"));
+                if(Array.isArray(repo)){
+                    return repo;
+                }
+            }
+            catch(err){
+                console.log("failed to read repositories: ", err);
+            }
+            return [];
         }
-        else{
-            return ["Web_design_project", "Robotics_with_python", "Testing_library", "Algorithm_notes"]
-        }
+        return ["Web_design_project", "Robotics_with_python", "Testing_library", "Algorithm_notes", "Portfolio", "Python_test"];
     }
 }
 
@@ -45,7 +48,10 @@ const auth = new AurthManager();
 function gettingUserInfo() {
     if(auth.isUserLoggedIn()){
         console.log("logged in");
-        document.getElementById("login-button").textContent = "Log Out";
+        const button = document.getElementById("login-button");
+        if(button){
+            button.textContent = "Log out";
+        }
         return sessionStorage.getItem("username");
     }
     else{
@@ -90,17 +96,18 @@ function changing_header_logo(){
     logo.textContent = firstLetter();
 }
 
-//if the user clicks log out, it just removes the session account
+//closing the account only clears this tab; no backend login is used
 function logging_out(){
     const logoutButton = document.getElementById("login-button");
-
-    logoutButton.addEventListener("click", () => {
-        console.log("logging out");
-        sessionStorage.removeItem("username");
-        sessionStorage.removeItem("language");
-        sessionStorage.removeItem("repository");
-
-
-        logoutButton.textContent = "Login"
+    if(!logoutButton){
+        return;
+    }
+    logoutButton.addEventListener("click", (event) => {
+        if(!auth.isUserLoggedIn()){
+            return;
+        }
+        event.preventDefault();
+        clearingAccount();
+        window.location.assign("index.html");
     });
 }
