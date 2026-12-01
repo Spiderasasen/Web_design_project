@@ -1,0 +1,120 @@
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {createRequire} from "node:module";
+import {fileURLToPath} from "node:url";
+import {existsSync, unlinkSync} from "node:fs";
+const require = createRequire(import.meta.url);
+const {chromium} = require("C:/Users/spide/.cache/codex-runtimes/codex-primary-runtime/dependencies/node/node_modules/playwright");
+const frontend = fileURLToPath(new URL("../",import.meta.url));
+const file = frontend + "integration/repository-test-" + Date.now() + ".json";
+const base = "http://127.0.0.1:19007";
+let server, browser;
+async function startServer(){
+    const backend = process.env.BACKEND_TEST_DIR || "C:/Users/spide/Documents/computer science/html/webdev_backend_project";
+    const args = [backend + "/app.js"];
+    server = spawn(process.execPath,args,{cwd:frontend,env:{...process.env,PORT:"19007",FRONTEND_DIR:frontend,ACCOUNT_FILE:file},stdio:["ignore","pipe","pipe"]});
+    await new Promise((resolve,reject)=>{
+        const timer=setTimeout(()=>reject(new Error("Server did not start")),10000);
+        server.once("error",reject);
+        server.once("exit",code=>{clearTimeout(timer);reject(new Error("Server exited "+code))});
+        server.stdout.on("data",data=>{if(data.toString().includes("Server starting")){clearTimeout(timer);resolve()}});
+    });
+}
+async function stopServer(){
+    if(!server || server.exitCode !== null) return;
+    await new Promise(resolve=>{server.once("exit",resolve);server.kill()});
+}
+process.on("exit",()=>{if(server)server.kill()});
+async function request(path,method="GET",body){
+    const response=await fetch(base+path,{method,headers:{"Content-Type":"application/json"},body:body===undefined?undefined:JSON.stringify(body)});
+    return {status:response.status,data:response.status===204?null:await response.json()};
+}
+try{
+    await startServer();
+    const bob=await request("/ddiaz11/api/account/1");
+    assert.equal(bob.data.accountUsername,"bob");
+    assert.equal(bob.data.accountRepositories.length,3);
+    assert.equal(bob.data.accountRepositories[0].name,"learning_C#");
+    const registered=await request("/account","POST",{accountUsername:"student",accountPassword:"student-password",accountRepositories:[],accountLanguages:{}});
+    assert.equal(registered.status,201);
+    const id=registered.data.accountId;
+    const path="/account/"+id+"/repositories";
+    assert.equal((await request(path,"POST",{name:"",languages:["Python"]})).status,400);
+    assert.equal((await request(path,"POST",{name:"empty",languages:[]})).status,400);
+    assert.equal((await request(path,"POST",{name:"bad",languages:[99]})).status,400);
+    assert.equal((await request("/account/999/repositories","POST",{name:"missing",languages:["Python"]})).status,404);
+    const added=await request(path,"POST",{name:"Robotics",description:"Learning sensors",languages:["Python","python"," SQL "]});
+    assert.equal(added.status,201);
+    assert.deepEqual(added.data.accountRepositories[0].languages,["Python","SQL"]);
+    assert.deepEqual(added.data.accountLanguages,{Python:50,SQL:50});
+    assert.equal((await request(path,"POST",{name:"robotics",languages:["HTML"]})).status,409);
+    const second=await request(path,"POST",{name:"Website",languages:["python","HTML"]});
+    assert.deepEqual(second.data.accountLanguages,{Python:50,SQL:25,HTML:25});
+    assert.deepEqual(second.data.accountLanguageCounts,{Python:2,SQL:1,HTML:1});
+    const edited=await request(path+"/1","PUT",{name:"Robotics",description:"Updated",languages:["SQL"]});
+    assert.equal(edited.status,200);
+    assert.equal(edited.data.accountRepositories.length,2);
+    assert.deepEqual(edited.data.accountLanguageCounts,{SQL:1,Python:1,HTML:1});
+    await stopServer();await startServer();
+    const restored=await request("/ddiaz11/api/account/"+id);
+    assert.equal(restored.data.accountRepositories.length,2);
+    assert.equal(restored.data.accountRepositories[0].description,"Updated");
+    const unique=await request("/account","POST",{accountUsername:"student2",accountPassword:"student-password"});
+    assert(unique.data.accountId>id);
+    browser=await chromium.launch({executablePath:"C:/Program Files/Google/Chrome/Application/chrome.exe",headless:true});
+    const context=await browser.newContext({viewport:{width:1360,height:1000}});
+    //use the local deployment address while testing the real API
+    await context.route("**/scripts/api-config.js",route=>route.fulfill({contentType:"application/javascript",body:'window.CODEFOLIO_API_URL="'+base+'/ddiaz11/api";'}));
+    const page=await context.newPage();const errors=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    await page.goto(base+"/login.html");
+    await page.locator("#login-username").fill("bob");await page.locator("#login-password").fill("wrong");await page.locator("#submit-button").click();
+    await page.waitForFunction(()=>document.querySelector("#login-note").textContent.includes("not found"));
+    await page.locator("#login-password").fill("bobWasHere");await page.locator("#login-password").press("Enter");
+    await page.waitForURL("**/index.html");
+    await page.waitForFunction(()=>document.querySelector("#repo").textContent==="3");
+    await page.goto(base+"/repositories.html");
+    await page.locator("#repository-name").fill("Weather dashboard");
+    await page.locator("#repository-languages").fill("JavaScript, HTML, CSS");
+    await page.locator("#repository-description").fill("A weather app for class.");
+    await page.locator("#save-repository").click();
+    await page.waitForURL("**/repositories.html?saved=1");
+    await page.waitForFunction(()=>document.querySelectorAll(".repo-row").length===4);
+    assert.equal(await page.locator("#lang").textContent(),"3");
+    await page.locator("#language-filter").selectOption("javascript");
+    assert.equal(await page.locator(".repo-row:visible").count(),1);
+    await page.locator(".repo-row:visible .edit-repository").click();
+    await page.locator("#repository-languages").fill("JavaScript, Python");
+    await page.locator("#save-repository").click();
+    await page.waitForFunction(()=>document.querySelector("#result-count").textContent==="4 projects" && document.querySelector("#language-filter option[value=python]"));
+    await page.locator("#language-filter").selectOption("python");
+    assert.equal(await page.locator(".repo-row:visible").count(),1);
+    await page.goto(base+"/languages.html");
+    await page.waitForFunction(()=>document.querySelectorAll(".language-card").length===2);
+    assert((await page.locator(".language-grid").textContent()).includes("Weather dashboard"));
+    assert.equal(await page.locator("#Most_used + small").textContent(),"50% of language links");
+    await page.goto(base+"/repositories.html");
+    await page.waitForFunction(()=>document.querySelectorAll(".repo-row").length===4);
+    await page.locator("#repository-name").fill("weather DASHBOARD");await page.locator("#repository-languages").fill("HTML");await page.locator("#save-repository").click();
+    await page.waitForFunction(()=>document.querySelector("#repository-message").textContent.includes("already exists"));
+    await page.screenshot({path:frontend+"integration/repositories-linked-desktop.png",fullPage:true});
+    await page.setViewportSize({width:390,height:844});
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await page.screenshot({path:frontend+"integration/repositories-linked-mobile.png",fullPage:true});
+    await page.locator("#login-button").click();
+    await page.waitForURL("**/index.html");
+    await page.waitForFunction(()=>document.querySelector("#username").textContent==="@guest_account");
+    await page.goto(base+"/repositories.html");
+    assert.equal(await page.locator("#repo-editor").isVisible(),false);
+    await page.goto(base+"/login.html");
+    await page.locator("#account-mode").click();
+    await page.locator("#login-username").fill("new-profile");await page.locator("#login-password").fill("class-password");await page.locator("#submit-button").click();
+    await page.waitForURL("**/index.html");await page.waitForFunction(()=>document.querySelector("#repo").textContent==="0");
+    assert.deepEqual(errors,[]);
+    console.log("API and browser checks passed: creation, validation, duplicates, editing, language counts/percentages, legacy repositories, both Chronos URL paths, restart persistence, login, registration, filtering, guest behavior, and mobile overflow. No browser script errors.");
+}finally{
+    if(browser)await browser.close();
+    await stopServer();
+    if(existsSync(file))unlinkSync(file);
+    if(existsSync(file+".tmp"))unlinkSync(file+".tmp");
+}
