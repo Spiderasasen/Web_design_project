@@ -27,33 +27,45 @@
 <p class="eyebrow">SHOW UP. BUILD. REPEAT.</p>
 <h1>Your consistency, visualized.</h1>
 <p class="muted">A year of small wins adds up to something remarkable.</p>
-</div><span class="sample-label">Sample profile</span>
+</div><span class="sample-label">Activity tracker</span>
 </div>
 <div class="stats-grid">
-<div class="panel stat"><span>Total contributions</span><strong>842</strong><small>Across the sample year</small>
+<div class="panel stat"><span>Total activity</span><strong id="activity-total">0</strong><small id="activity-period">In the selected year</small>
 </div>
-<div class="panel stat"><span>Active days</span><strong>128</strong><small>Every day counts</small>
+<div class="panel stat"><span>Active days</span><strong id="activity-days">0</strong><small>Every day counts</small>
 </div>
-<div class="panel stat"><span>Longest streak</span><strong>14 days</strong><small>Your personal best</small>
+<div class="panel stat"><span>Longest streak</span><strong id="activity-streak">0 days</strong><small>Your personal best</small>
 </div>
-<div class="panel stat"><span>Daily average</span><strong>2.3</strong><small>Steady progress</small>
+<div class="panel stat"><span>Daily average</span><strong id="activity-average">0</strong><small>Steady progress</small>
 </div>
 </div>
 <div class="dashboard-grid">
 <section class="panel activity-panel">
 <div class="panel-header">
-<h2>Contribution activity</h2><span class="pill">2025</span>
+<h2>Activity calendar</h2>
+<div class="activity-controls">
+    <label class="sr-only" for="activity-view">Activity view</label>
+    <select id="activity-view"><option value="personal">My activity</option><option value="example">Example activity</option></select>
+    <label class="sr-only" for="activity-year">Year</label>
+    <select id="activity-year"></select>
 </div>
-<p class="muted chart-description">842 contributions in the sample year</p>
+</div>
+<p class="muted chart-description" id="activity-summary"></p>
 <div class="heatmap-scroll">
-<div class="months" aria-hidden="true"><span>Jan</span><span>Feb</span><span>Mar</span><span>Apr</span><span>May</span><span>Jun</span><span>Jul</span><span>Aug</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span>
+<div class="months" id="activity-months" aria-hidden="true"></div>
+<div id="heatmap" role="group" aria-label="Activity calendar">
 </div>
-<div id="heatmap" role="img" aria-label="Sample contribution heatmap for 2025. 842 contributions across 128 active days.">
 </div>
-</div>
-<div class="heatmap-bottom"><span class="muted">Each square is a day of progress</span>
+<div class="heatmap-bottom"><span class="muted">Select a day · Arrow keys move between days</span>
 <div class="legend">Less <i></i><i></i><i></i><i></i><i></i> More</div>
 </div>
+<div class="activity-details" id="activity-details" role="status" aria-live="polite">Select a day to see its activity.</div>
+<div class="activity-actions">
+    <button id="log-activity" type="button" class="button primary">+ Log activity today</button>
+    <button id="undo-activity" type="button" class="button secondary" disabled>Undo today</button>
+</div>
+<p class="activity-storage muted">Personal activity stays in this browser for this account. It is not synced to GitHub or the backend.</p>
+<p class="activity-feedback" id="activity-feedback" role="status" aria-live="polite"></p>
 </section>
 <aside class="panel insight"><span class="tile-icon amber">↗</span>
 <p class="eyebrow">KEEP THE MOMENTUM</p>
@@ -63,23 +75,23 @@
 </div>
 <section class="panel recent">
 <div class="panel-header">
-<h2>Activity highlights</h2><span class="muted">Sample milestones</span>
+<h2>Activity highlights</h2><span class="muted" id="activity-highlights-label">Selected year</span>
 </div>
 <div class="milestone"><span class="milestone-dot"></span>
 <div>
-<h3>A new personal best</h3>
-<p class="muted">14 consecutive days of contributions.</p>
+<h3>Your longest streak</h3>
+<p class="muted" id="activity-streak-note">Log your first day to get started.</p>
 </div><span class="pill">Streak</span>
 </div>
 <div class="milestone"><span class="milestone-dot blue-bg"></span>
 <div>
-<h3>Ideas into action</h3>
-<p class="muted">24 repositories and counting.</p>
-</div><span class="pill">Projects</span>
+<h3>Most active day</h3>
+<p class="muted" id="activity-best-note">No activity recorded yet.</p>
+</div><span class="pill">Activity</span>
 </div>
 </section>
 </main>
-<footer><span>codefolio <span class="muted">· Built one commit at a time.</span></span><span>Sample data · A preview of your developer journey</span>
+<footer><span>codefolio <span class="muted">· Built one commit at a time.</span></span><span>Browser activity tracker · Example view uses sample data</span>
 </footer>
 </body>
 </html>

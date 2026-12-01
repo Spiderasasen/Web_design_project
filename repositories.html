@@ -39,6 +39,31 @@
 <div class="panel stat"><span>Most used</span><strong id="Most_used"></strong><small>Your go-to language</small>
 </div>
 </div>
+<section class="panel repository-editor" id="repo-editor" hidden aria-labelledby="editor-title">
+    <div class="panel-header"><h2 id="editor-title">Add a repository</h2></div>
+    <form id="repository-form">
+        <div class="editor-grid">
+            <div class="editor-field">
+                <label for="repository-name">Repository name</label>
+                <input id="repository-name" type="text" maxlength="100" required placeholder="My next project">
+            </div>
+            <div class="editor-field">
+                <label for="repository-languages">Languages used</label>
+                <input id="repository-languages" type="text" maxlength="800" required placeholder="Python, SQL, HTML" aria-describedby="languages-help">
+                <p id="languages-help" class="muted">Separate language names with commas.</p>
+            </div>
+        </div>
+        <div class="editor-field">
+            <label for="repository-description">Description <span class="muted">(optional)</span></label>
+            <textarea id="repository-description" maxlength="500" rows="2" placeholder="What are you working on?"></textarea>
+        </div>
+        <div class="editor-actions">
+            <button type="submit" id="save-repository" class="button primary">Add repository</button>
+            <button type="button" id="cancel-repository" class="button secondary" hidden>Cancel editing</button>
+            <p id="repository-message" role="status" aria-live="polite"></p>
+        </div>
+    </form>
+</section>
 <section class="panel repository-panel">
 <div class="panel-header">
 <h2>Featured repositories</h2><span class="muted" id="result-count">6 projects</span>
